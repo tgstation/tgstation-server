@@ -14,13 +14,25 @@ namespace Tgstation.Server.Tests.Live
 {
 	sealed class MultiServerClient : IMultiServerClient, IAsyncDisposable
 	{
+		/// <inheritdoc />
+		public IRestServerClientFactory RestServerClientFactory { get; }
+
+		/// <inheritdoc />
+		public IGraphQLServerClientFactory GraphQLServerClientFactory { get; }
+
 		public IRestServerClient RestClient { get; }
 		public IGraphQLServerClient GraphQLClient { get; }
 
-		public MultiServerClient(IRestServerClient restServerClient, IGraphQLServerClient graphQLServerClient)
+		public MultiServerClient(
+			IRestServerClient restServerClient,
+			IGraphQLServerClient graphQLServerClient,
+			IRestServerClientFactory restServerClientFactory,
+			IGraphQLServerClientFactory graphQLServerClientFactory)
 		{
 			this.RestClient = restServerClient;
 			this.GraphQLClient = graphQLServerClient;
+			this.RestServerClientFactory = restServerClientFactory;
+			this.GraphQLServerClientFactory = graphQLServerClientFactory;
 		}
 
 		public static bool UseGraphQL => Boolean.TryParse(Environment.GetEnvironmentVariable("TGS_TEST_GRAPHQL"), out var result) && result;
