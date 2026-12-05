@@ -68,26 +68,10 @@ namespace Tgstation.Server.ReleaseNotes
 			}
 
 			var doNotCloseMilestone = false;
-			var debianMode = false;
 			Component? componentRelease = null;
 			if (args.Length > 1)
 				switch (args[1].ToUpperInvariant())
 				{
-					case "--DEBIAN":
-						debianMode = true;
-						doNotCloseMilestone = true;
-						if (args.Length < 3)
-						{
-							Console.WriteLine("Missing output path!");
-							return 238;
-						}
-
-						if (args.Length < 4)
-						{
-							Console.WriteLine("Missing current SHA!");
-							return 239;
-						}
-						break;
 					case "--NO-CLOSE":
 						doNotCloseMilestone = true;
 						break;
@@ -154,9 +138,6 @@ namespace Tgstation.Server.ReleaseNotes
 
 				if (nuget)
 					return await ReleaseNuget(client);
-
-				if (debianMode)
-					return await GenDebianChangelog(client, version, args[2], args[3]);
 
 				var releasesTask = client.Repository.Release.GetAll(RepoOwner, RepoName);
 
@@ -465,7 +446,7 @@ namespace Tgstation.Server.ReleaseNotes
 				{
 					newNotes.Append(Environment.NewLine);
 					newNotes.Append("#### ");
-					string componentName = GetComponentDisplayName(I.Key, false);
+					string componentName = GetComponentDisplayName(I.Key);
 					newNotes.Append(componentName);
 
 					if (I.Key == Component.Configuration)
@@ -519,16 +500,16 @@ namespace Tgstation.Server.ReleaseNotes
 			}
 		}
 
-		static string GetComponentDisplayName(Component component, bool debian) => component switch
+		static string GetComponentDisplayName(Component component) => component switch
 		{
-			Component.HttpApi => debian ? "the REST API" : "REST API",
-			Component.GraphQLApi => debian ? "the GraphQL API" : "GraphQL API",
-			Component.InteropApi => debian ? "the Interop API" : "Interop API",
-			Component.Configuration => debian ? "the TGS configuration" : "**Configuration**",
-			Component.DreamMakerApi => debian ? "the DreamMaker API" : "DreamMaker API",
-			Component.HostWatchdog => debian ? "the Host Watchdog" : "Host Watchdog",
-			Component.Core => debian ? "the main server" : "Core",
-			Component.WebControlPanel => debian ? "the Web Control Panel" : "Web Control Panel",
+			Component.HttpApi => "REST API",
+			Component.GraphQLApi => "GraphQL API",
+			Component.InteropApi => "Interop API",
+			Component.Configuration => "**Configuration**",
+			Component.DreamMakerApi => "DreamMaker API",
+			Component.HostWatchdog => "Host Watchdog",
+			Component.Core => "Core",
+			Component.WebControlPanel => "Web Control Panel",
 			_ => throw new Exception($"Unnamed Component: {component}"),
 		};
 
@@ -1342,7 +1323,7 @@ Refer to release notes in the above link.
 			return releaseNotes;
 		}
 
-		static void PrintChanges(StringBuilder newNotes, Changelist changelist, bool debianMode = false)
+		static void PrintChanges(StringBuilder newNotes, Changelist changelist)
 		{
 			var none = true;
 			foreach (var change in changelist.Changes)
@@ -1350,10 +1331,7 @@ Refer to release notes in the above link.
 				{
 					none = false;
 					newNotes.AppendLine();
-					if (debianMode)
-						newNotes.Append("  * ");
-					else
-						newNotes.Append("- ");
+					newNotes.Append("- ");
 
 					newNotes.Append(line);
 					newNotes.Append(" (#");
@@ -1362,9 +1340,6 @@ Refer to release notes in the above link.
 					newNotes.Append(change.Author);
 					newNotes.Append(')');
 				}
-
-			if (debianMode && none)
-				throw new Exception($"Changlist {changelist.Version} has no changes!");
 		}
 
 		static string GenerateComponentNotes(ReleaseNotes releaseNotes, Component component, Version version, bool useMarkdown)
@@ -1446,178 +1421,6 @@ Refer to release notes in the above link.
 				await File.WriteAllTextAsync(csprojPath, substitutedCsproj);
 			}
 
-			return 0;
-		}
-
-		static async Task<int> GenDebianChangelog(IGitHubClient client, Version version, string outputPath, string currentSha)
-		{
-			var tagsTask = RLR(() => TripleCheckGitHubPagination<RepositoryTag>(
-				apiOptions => client.Repository.GetAllTags(RepoOwner, RepoName, apiOptions),
-				x => x.Name));
-			var currentRefTask = client.Repository.Commit.Get(RepoOwner, RepoName, currentSha);
-			var releaseNotes = await GenerateNotes(client);
-
-			// https://www.debian.org/doc/manuals/maint-guide/dreq.en.html#changelog
-			// https://www.debian.org/doc/debian-policy/ch-source.html#s-dpkgchangelog
-
-			/*
-package (version) distribution(s); urgency=urgency
-  [optional blank line(s), stripped]
-  * change details
-  more change details
-  [blank line(s), included in output of dpkg-parsechangelog]
-  * even more change details
-  [optional blank line(s), stripped]
- -- maintainer name <email address>[two spaces]  date
-			*/
-
-			// debian package did not exist before uhhh...
-			// var debianPackageFirstRelease = new Version(5, 13, 0);
-			// can't use that, there are irreconcilable changelog/version errors
-			// keep it straight going forwards
-			var noChangelogsBeforeVersion = new Version(5, 14, 0);
-
-			var coreChangelists = releaseNotes
-				.Components[Component.Core]
-				.Where(x => x.Version >= noChangelogsBeforeVersion && (!x.Unreleased || x.Version == version))
-				.OrderByDescending(x => x.Version)
-				.ToList();
-
-			var currentReleaseChangelists = new List<SortedDictionary<Component, Changelist>>();
-
-			for (var i = 0; i < coreChangelists.Count; ++i)
-			{
-				var currentDic = new SortedDictionary<Component, Changelist>();
-				currentReleaseChangelists.Add(currentDic);
-				var nowRelease = coreChangelists[i];
-				var previousRelease = (i + 1) < coreChangelists.Count
-					? coreChangelists[i + 1]
-					: releaseNotes
-						.Components[Component.Core]
-						.First(x => x.Version == new Version(5, 13, 7));
-
-				currentDic.Add(Component.Core, nowRelease);
-				foreach (var componentKvp in nowRelease.ComponentVersions)
-				{
-					try
-					{
-						var component = componentKvp.Key;
-						if (component == Component.Core
-							|| component == Component.NugetClient
-							|| component == Component.NugetApi
-							|| component == Component.NugetCommon)
-							continue;
-
-						var hasPreviousRelease = previousRelease.ComponentVersions.TryGetValue(componentKvp.Key, out var takeNotesFrom);
-						var changesEnumerator = releaseNotes
-							.Components[component]
-							.Where(changelist => !hasPreviousRelease || (changelist.Version > takeNotesFrom && changelist.Version <= componentKvp.Value))
-							.SelectMany(x => x.Changes)
-							.OrderBy(x => x.PullRequest);
-						var changelist = new Changelist
-						{
-							Version = componentKvp.Value,
-							Changes = changesEnumerator
-								.ToList(),
-						};
-
-						if (changelist.Changes.Any())
-							currentDic.Add(component, changelist);
-					}
-					catch when (Debugger.IsAttached)
-					{
-						Debugger.Break();
-					}
-				}
-			}
-
-			var builder = new StringBuilder();
-			foreach (var releaseDictionary in currentReleaseChangelists)
-			{
-				var allPrNumbers = releaseDictionary.Values.SelectMany(x => x.Changes.Select(y => y.PullRequest)).Distinct().OrderBy(x => x).ToList();
-				var allPrTasks = allPrNumbers
-					.Select(x => GetPR(client, x))
-					.ToList();
-
-				await Task.WhenAll(allPrTasks);
-
-				var prDict = allPrTasks.ToDictionary(x => x.Result.Number, x => x.Result);
-
-				bool AnyPRHasLabel(string labelName) => prDict.Values.Any(x => x.Labels.Any(y => y.Name == labelName));
-
-				// determine urgency
-
-				string urgency;
-				if (AnyPRHasLabel("Priority: CRITICAL"))
-					urgency = "critical";
-				else if (AnyPRHasLabel("Priority: High"))
-					urgency = "high";
-				else if (AnyPRHasLabel("Fix"))
-					urgency = "medium";
-				else
-					urgency = "low";
-
-				builder.Append($"tgstation-server (");
-
-				builder.Append(releaseDictionary[Component.Core].Version);
-				builder.Append("-1) unstable; urgency=");
-				builder.Append(urgency);
-
-				foreach (var kvp in releaseDictionary.Where(x => x.Value.Changes.Count > 0 || x.Key == Component.Configuration))
-				{
-					builder.AppendLine();
-					builder.AppendLine();
-					builder.Append("  * The following changes are for ");
-					builder.Append(GetComponentDisplayName(kvp.Key, true));
-					if (kvp.Key == Component.Configuration)
-					{
-						builder.Append(". You ");
-						if (kvp.Value.Version.Minor == 0 && kvp.Value.Version.Build == 0)
-							builder.Append("will need to");
-						else
-							builder.Append("should");
-						builder.Append(" update your `General:ConfigVersion` setting in `/etc/tgstation-server/appsettings.Production.yml` to this new version");
-					}
-
-					builder.Append(':');
-
-					PrintChanges(builder, kvp.Value, true);
-				}
-
-				builder.AppendLine();
-				builder.Append(" -- ");
-
-				GitHubCommit currentRef;
-				var tags = await tagsTask;
-				var releaseTag = tags.FirstOrDefault(x => x.Name == $"tgstation-server-v{releaseDictionary[Component.Core].Version}");
-
-				if (releaseTag != null)
-					currentRef = await client.Repository.Commit.Get(RepoOwner, RepoName, releaseTag.Commit.Sha);
-				else
-					currentRef = await currentRefTask;
-
-				var committer = currentRef.Commit.Committer;
-				if (committer.Name == "GitHub" && committer.Email == "noreply@github.com")
-					committer = currentRef.Commit.Author;
-
-				builder.Append(committer.Name);
-				builder.Append(" <");
-				builder.Append(committer.Email);
-				builder.Append(">  ");
-
-				var commitTime = currentRef.Commit.Committer.Date;
-
-				builder.Append(commitTime.ToString("ddd").TrimEnd('.'));
-				builder.Append(", ");
-				builder.Append(commitTime.ToString("dd"));
-				builder.Append(' ');
-				builder.Append(commitTime.ToString("MMM").TrimEnd('.'));
-				builder.Append(' ');
-				builder.AppendLine(commitTime.ToString("yyyy HH:mm:ss zz00"));
-			}
-
-			var changelog = builder.ToString().Replace("\r", String.Empty);
-			await File.WriteAllTextAsync(outputPath, changelog);
 			return 0;
 		}
 

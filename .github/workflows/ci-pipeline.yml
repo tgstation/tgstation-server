@@ -15,7 +15,6 @@
 # - Deploys tgstation-server [TGSDeploy] (master)
 #   - GitHub Releases: https://github.com/tgstation/tgstation-server/releases
 #   - Docker: https://hub.docker.com/r/tgstation/server
-#   - apt repo: https://github.com/tgstation/tgstation-ppa
 #   - winget: https://github.com/microsoft/winget-pkgs/tree/master/manifests/t/Tgstation/Server
 name: CI Pipeline
 
@@ -1358,156 +1357,6 @@ jobs:
           verbose: true
           handle_no_reports_found: true
 
-  build-deb:
-    name: Build .deb Package # Can't do i386 due to https://github.com/dotnet/core/issues/4595
-    needs: build-releasenotes
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Install Native Dependencies # Name checked in rerunFlakyTests.js
-        run: |
-          sudo dpkg --add-architecture i386
-          sudo apt-get update
-          sudo apt-get install -y -o APT::Immediate-Configure=0 libstdc++6:i386 libgcc-s1:i386
-
-      - name: Import GPG Key
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[TGSDeploy]') && github.event.ref == 'refs/heads/master'
-        run: |
-          echo "${{ secrets.PACKAGING_PRIVATE_KEY }}" > private.pgp
-          echo ${{ secrets.PACKAGING_PRIVATE_KEY_PASSPHRASE }} | gpg --batch --yes --passphrase-fd 0 --import private.pgp
-          rm private.pgp
-
-      - name: Install Native dotnet-sdk Package # Name checked in rerunFlakyTests.js
-        if: (!contains(env.TGS_DOTNET_QUALITY, 'preview'))
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y dotnet-sdk-${{ env.TGS_DOTNET_VERSION }}.0
-
-      - name: Setup dotnet
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ env.TGS_DOTNET_VERSION }}.0.x
-          dotnet-quality: ${{ env.TGS_DOTNET_QUALITY }}
-
-      - name: Override /usr/bin/dotnet
-        run: |
-          DOTNET_PATH=$(which dotnet)
-          sudo rm /usr/bin/dotnet
-          sudo ln -s $DOTNET_PATH /usr/bin/dotnet
-          echo "New dotnet path should be $DOTNET_PATH"
-
-      - name: Checkout (Branch)
-        uses: actions/checkout@v4
-        if: github.event_name == 'push' || github.event_name == 'schedule'
-
-      - name: Checkout (PR Merge)
-        uses: actions/checkout@v4
-        if: github.event_name != 'push' && github.event_name != 'schedule'
-        with:
-          ref: "refs/pull/${{ inputs.pull_request_number }}/merge"
-          allow-unsafe-pr-checkout: true
-
-      - name: Grab Most Recent Changelog
-        run: curl -L https://raw.githubusercontent.com/tgstation/tgstation-server/gh-pages/changelog.yml -o changelog.yml
-
-      - name: Retrieve ReleaseNotes Binaries
-        uses: actions/download-artifact@v4
-        with:
-          name: release_notes_bins
-          path: release_notes_bins
-
-      - name: Generate App Token
-        id: app-token-generation
-        uses: actions/create-github-app-token@v1
-        with:
-          app-id: ${{ secrets.APP_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-
-      - name: Execute Build Script (Unsigned)
-        if: (!(github.event_name == 'push' && contains(github.event.head_commit.message, '[TGSDeploy]') && github.event.ref == 'refs/heads/master'))
-        env:
-          TGS_RELEASE_NOTES_TOKEN: ${{ steps.app-token-generation.outputs.token }}
-          RELEASE_NOTES_DLL_PATH: ${{ github.workspace }}/release_notes_bins/Tgstation.Server.ReleaseNotes.dll
-        run: sudo -E build/package/deb/build_package.sh
-
-      - name: Execute Build Script (Signed)
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[TGSDeploy]') && github.event.ref == 'refs/heads/master')
-        env:
-          TGS_RELEASE_NOTES_TOKEN: ${{ steps.app-token-generation.outputs.token }}
-          RELEASE_NOTES_DLL_PATH: ${{ github.workspace }}/release_notes_bins/Tgstation.Server.ReleaseNotes.dll
-          PACKAGING_KEYGRIP: ${{ vars.PACKAGING_KEYGRIP }}
-        run: sudo -E build/package/deb/build_package.sh
-
-      - name: Parse TGS version
-        run: |
-          echo "TGS_VERSION=$(xmlstarlet sel -N X="http://schemas.microsoft.com/developer/msbuild/2003" --template --value-of /X:Project/X:PropertyGroup/X:TgsCoreVersion build/Version.props)" >> $GITHUB_ENV
-
-      - name: Verify Package Files are Signed
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[TGSDeploy]') && github.event.ref == 'refs/heads/master')
-        run: |
-          gpg --verify tgstation-server_${{ env.TGS_VERSION }}-1.dsc
-          gpg --verify tgstation-server_${{ env.TGS_VERSION }}-1_amd64.changes
-          gpg --verify tgstation-server_${{ env.TGS_VERSION }}-1_amd64.buildinfo
-
-      - name: Test Install
-        run: |
-          sudo mkdir /etc/tgstation-server
-          sudo cp build/package/deb/appsettings.GitHub.yml /etc/tgstation-server/appsettings.Production.yml
-          sudo apt-get install -y ./tgstation-server_${{ env.TGS_VERSION }}-1_amd64.deb
-          sudo ls -al /etc/tgstation-server
-          sudo cat /etc/tgstation-server/appsettings.Production.yml
-          sudo cat /etc/tgstation-server/appsettings.yml
-          ls -al /opt/tgstation-server
-          cat /opt/tgstation-server/lib/Default/Tgstation.Server.Host.deps.json
-          cat /usr/bin/tgs-configure
-
-      - name: Test Service
-        id: test-service
-        run: |
-          set +e
-          systemctl status tgstation-server
-          retval=$?
-          set -e
-          if [[ $retval -ne 0 ]]; then
-            echo "succeeded=NO" >> $GITHUB_OUTPUT
-          else
-            echo "succeeded=YES" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Chown Errored Service Logs
-        if: ${{ steps.test-service.outputs.succeeded == 'NO' }}
-        run: sudo chown -R runner /var/log/tgstation-server
-
-      - name: Store Errored Service Logs
-        if: ${{ steps.test-service.outputs.succeeded == 'NO' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: systemd-service-logs
-          path: /var/log/tgstation-server/**/*
-
-      - name: Fail if Service Errored
-        if: ${{ steps.test-service.outputs.succeeded == 'NO' }}
-        run: exit 1
-
-      - name: Test Uninstall # Wait 10s for service to initialize
-        shell: bash
-        run: |
-          sleep 10
-          sudo apt-get remove -y tgstation-server
-          if [[ -d "/opt/tgstation-server" ]]; then
-            find /opt/tgstation-server
-            exit 2
-          fi
-
-      - name: Create Packaging Archive
-        run: tar cfJ tgstation-server-v${{ env.TGS_VERSION }}.debian.packaging.tar.xz tgstation-server_*
-
-      - name: Upload Packaging Archive
-        uses: actions/upload-artifact@v4
-        with:
-          name: packaging-debian
-          path: tgstation-server-v${{ env.TGS_VERSION }}.debian.packaging.tar.xz
-
   build-msi:
     name: Build Windows Installer .exe
     runs-on: windows-2025
@@ -1705,7 +1554,6 @@ jobs:
       [
         pages-build,
         docker-build,
-        build-deb,
         build-msi,
         validate-openapi-spec,
         upload-code-coverage,
@@ -2154,12 +2002,6 @@ jobs:
           name: graphql-schema
           path: schema
 
-      - name: Retrieve Debian Packaging Archive
-        uses: actions/download-artifact@v4
-        with:
-          name: packaging-debian
-          path: packaging-debian
-
       - name: Install Code Signing Certificate
         shell: powershell
         run: |
@@ -2227,11 +2069,6 @@ jobs:
         with:
           subject-path: ./schema/tgs-api.graphql
 
-      - name: Generate Debian Packaging Artifact Attestation
-        uses: actions/attest-build-provenance@v2
-        with:
-          subject-path: ./packaging-debian/tgstation-server-v${{ env.TGS_VERSION }}.debian.packaging.tar.xz
-
       - name: Generate MariaDB .msi Attestation
         uses: actions/attest-build-provenance@v2
         with:
@@ -2268,7 +2105,6 @@ jobs:
           cp ./swagger/tgs_api.json ./release_assets/swagger.json
           cp ./schema/tgs-api.graphql ./release_assets/tgs-api.graphql
           cp ./ServerUpdatePackage.zip ./release_assets/ServerUpdatePackage.zip
-          cp ./packaging-debian/tgstation-server-v${{ env.TGS_VERSION }}.debian.packaging.tar.xz ./release_assets/tgstation-server-v${{ env.TGS_VERSION }}.debian.packaging.tar.xz
           cp ./build/package/winget/Tgstation.Server.Host.Service.Wix.Bundle/bin/Release/mariadb.msi ./release_assets/mariadb-${{ env.MARIADB_VERSION }}-winx64.msi
           cp ./build/package/winget/tgstation-server-installer.exe ./release_assets/tgstation-server-installer.exe
 
@@ -2354,35 +2190,6 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
           dockerfile: build/Dockerfile
           tags: "latest,v${{ env.TGS_VERSION }}"
-
-  deploy-ppa:
-    name: Deploy TGS (PPA)
-    needs: deploy-tgs
-    if: (!(cancelled() || failure())) && needs.deploy-tgs.result == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Install Native Packages # Name checked in rerunFlakyTests.js
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xmlstarlet
-
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Parse TGS version
-        run: echo "TGS_VERSION=$(xmlstarlet sel -N X="http://schemas.microsoft.com/developer/msbuild/2003" --template --value-of /X:Project/X:PropertyGroup/X:TgsCoreVersion build/Version.props)" >> $GITHUB_ENV
-
-      - name: Generate App Token
-        id: app-token-generation
-        uses: actions/create-github-app-token@v1
-        with:
-          repositories: tgstation-ppa
-          app-id: ${{ secrets.APP_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-
-      - name: Trigger tgstation-ppa workflow
-        run: |
-          curl -XPOST -u "tgstation-server-ci:${{ steps.app-token-generation.outputs.token }}" -H "Accept: application/vnd.github.everest-preview+json" -H "Content-Type: application/json" https://api.github.com/repos/tgstation/tgstation-ppa/actions/workflows/add_tgs_version.yml/dispatches --data '{"ref":"main","inputs":{"tgs_semver": "${{ env.TGS_VERSION }}"}}'
 
   deploy-winget:
     name: Deploy TGS (winget)
