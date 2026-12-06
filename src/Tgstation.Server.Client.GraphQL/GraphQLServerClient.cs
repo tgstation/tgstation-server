@@ -15,6 +15,9 @@ namespace Tgstation.Server.Client.GraphQL
 	/// <inheritdoc />
 	class GraphQLServerClient : IGraphQLServerClient
 	{
+		/// <inheritdoc />
+		public Uri Url { get; }
+
 		/// <summary>
 		/// If the <see cref="GraphQLServerClient"/> was initially authenticated.
 		/// </summary>
@@ -78,14 +81,17 @@ namespace Tgstation.Server.Client.GraphQL
 		/// <param name="graphQLClient">The value of <see cref="graphQLClient"/>.</param>
 		/// <param name="serviceProvider">The value of <see cref="serviceProvider"/>.</param>
 		/// <param name="logger">The value of <see cref="logger"/>.</param>
+		/// <param name="url">The value of <see cref="Url"/>.</param>
 		public GraphQLServerClient(
 			IGraphQLClient graphQLClient,
 			IAsyncDisposable serviceProvider,
-			ILogger<GraphQLServerClient> logger)
+			ILogger<GraphQLServerClient> logger,
+			Uri url)
 		{
 			this.graphQLClient = graphQLClient ?? throw new ArgumentNullException(nameof(graphQLClient));
 			this.serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
 			this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+			Url = url ?? throw new ArgumentNullException(nameof(url));
 		}
 
 		/// <summary>
@@ -94,6 +100,7 @@ namespace Tgstation.Server.Client.GraphQL
 		/// <param name="graphQLClient">The value of <see cref="graphQLClient"/>.</param>
 		/// <param name="serviceProvider">The value of <see cref="serviceProvider"/>.</param>
 		/// <param name="logger">The value of <see cref="logger"/>.</param>
+		/// <param name="url">The value of <see cref="Url"/>.</param>
 		/// <param name="setAuthenticationHeader">The value of <see cref="setAuthenticationHeader"/>.</param>
 		/// <param name="basicCredentialsHeader">The value of <see cref="basicCredentialsHeader"/>.</param>
 		/// <param name="loginResult">The <see cref="ILoginResult"/> <see cref="IOperationResult{TResultData}"/> containing the initial JWT to use.</param>
@@ -101,10 +108,11 @@ namespace Tgstation.Server.Client.GraphQL
 			IGraphQLClient graphQLClient,
 			IAsyncDisposable serviceProvider,
 			ILogger<GraphQLServerClient> logger,
+			Uri url,
 			Action<AuthenticationHeaderValue> setAuthenticationHeader,
 			AuthenticationHeaderValue? basicCredentialsHeader,
 			IOperationResult<ILoginResult> loginResult)
-			: this(graphQLClient, serviceProvider, logger)
+			: this(graphQLClient, serviceProvider, logger, url)
 		{
 			this.setAuthenticationHeader = setAuthenticationHeader ?? throw new ArgumentNullException(nameof(setAuthenticationHeader));
 			ArgumentNullException.ThrowIfNull(loginResult);
