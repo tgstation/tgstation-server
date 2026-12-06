@@ -12,6 +12,11 @@ namespace Tgstation.Server.Client.GraphQL
 	public interface IGraphQLServerClient : IAsyncDisposable
 	{
 		/// <summary>
+		/// The connected server's root <see cref="Uri"/>.
+		/// </summary>
+		Uri Url { get; }
+
+		/// <summary>
 		/// Runs a given <paramref name="operationExecutor"/>. It may be invoked multiple times depending on the behavior of the <see cref="IGraphQLServerClient"/> if reauthentication is required.
 		/// </summary>
 		/// <typeparam name="TResultData">The <see cref="Type"/> of the <see cref="IOperationResult{TResultData}"/>'s <see cref="IOperationResult{TResultData}.Data"/>.</typeparam>

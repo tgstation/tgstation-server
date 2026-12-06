@@ -432,28 +432,28 @@ namespace Tgstation.Server.Host.Authority
 			=> new(
 				() =>
 				{
-					RightsConditional<AdministrationRights>? conditional = null;
+					RightsConditional<AdministrationRights> conditional = Flag(AdministrationRights.WriteUsers);
 
 					// Ensure they are only trying to edit things they have perms for (system identity change will trigger a bad request)
-					if (model.OidcConnections != null || model.OAuthConnections != null)
-						conditional = Flag(AdministrationRights.EditOwnServiceConnections);
-
-					if (model.Password != null && model.Id == claimsPrincipalAccessor.User.GetTgsUserId())
+					bool selfEdit = model.Id == claimsPrincipalAccessor.User.GetTgsUserId();
+					if (selfEdit)
 					{
-						var newFlag = Flag(AdministrationRights.EditOwnPassword);
-						if (conditional != null)
-							conditional = And(conditional, newFlag);
-						else
-							conditional = newFlag;
-					}
+						RightsConditional<AdministrationRights>? selfEditConditional = null;
+						if (model.OidcConnections != null || model.OAuthConnections != null)
+							selfEditConditional = Flag(AdministrationRights.EditOwnServiceConnections);
 
-					if (conditional != null)
-						conditional = Or(conditional, Flag(AdministrationRights.WriteUsers));
-					else if (model.Enabled.HasValue
-						|| model.Group != null
-						|| model.Name != null
-						|| model.PermissionSet != null)
-						conditional = Flag(AdministrationRights.WriteUsers);
+						if (model.Password != null)
+						{
+							var newFlag = Flag(AdministrationRights.EditOwnPassword);
+							if (selfEditConditional != null)
+								selfEditConditional = And(selfEditConditional, newFlag);
+							else
+								selfEditConditional = newFlag;
+						}
+
+						if (selfEditConditional != null)
+							conditional = Or(selfEditConditional, conditional);
+					}
 
 					return conditional;
 				},

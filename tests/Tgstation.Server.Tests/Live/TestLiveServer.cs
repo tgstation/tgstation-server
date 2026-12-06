@@ -1494,7 +1494,7 @@ namespace Tgstation.Server.Tests.Live
 						Assert.IsTrue(result.IsErrorResult());
 
 						// test getting server info
-						var unAuthedMultiClient = new MultiServerClient(firstAdminRestClient, unauthenticatedGraphQLClient);
+						var unAuthedMultiClient = new MultiServerClient(firstAdminRestClient, unauthenticatedGraphQLClient, restClientFactory, graphQLClientFactory);
 
 						await unauthenticatedGraphQLClient.RunQueryEnsureNoErrors(
 							gqlClient => gqlClient.UnauthenticatedServerInformation.ExecuteAsync(cancellationToken),
@@ -2095,7 +2095,9 @@ namespace Tgstation.Server.Tests.Live
 					{
 						return new MultiServerClient(
 							restClient,
-							await graphQLClientTask);
+							await graphQLClientTask,
+							restClientFactory,
+							graphQLClientFactory);
 					}
 					catch
 					{

@@ -12,7 +12,6 @@
 appveyor.yml
 omnisharp.json
 README.md
-build/package/deb
 build/ci.runsettings
 build/Dockerfile
 build/GenerateMigrations.sh
