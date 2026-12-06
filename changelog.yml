@@ -269,6 +269,10 @@ Components:
       Author: Absolucy
       PullRequest: 2447
     Unreleased: true
+  - Version: 6.19.4
+    ComponentVersions: {}
+    Changes: []
+    Unreleased: true
   - Version: 6.19.3
     ComponentVersions:
       HttpApi: 10.14.1
@@ -308,7 +312,6 @@ Components:
       - Removed Debian package publishing due to the removal of the `dotnet-sdk-8.0` package. This will likely return with TGS v7. Existing installations may continue to use the built-in TGS update tool.
       Author: Cyberboss
       PullRequest: 2450
-    Unreleased: true
   - Version: 6.19.2
     ComponentVersions:
       Core: 6.19.2
