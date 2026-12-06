@@ -76,6 +76,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#properties">Properties</a> &#124;
 <a href="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">Tgstation.Server.Client.GraphQL.IGraphQLServerClient Interface Reference</div></div>
 </div><!--header-->
@@ -122,6 +123,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a9c0f5b2cdabcd8b2f4c782d913f89eb5" id="r_a9c0f5b2cdabcd8b2f4c782d913f89eb5"><td class="memItemLeft" align="right" valign="top">ValueTask&lt; <a class="el" href="class_i_disposable.html">IDisposable</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client.html#a9c0f5b2cdabcd8b2f4c782d913f89eb5">Subscribe&lt; TResultData &gt;</a> (Func&lt; IGraphQLClient, IObservable&lt; IOperationResult&lt; TResultData &gt; &gt; &gt; operationExecutor, IObserver&lt; IOperationResult&lt; TResultData &gt; &gt; observer, CancellationToken cancellationToken)</td></tr>
 <tr class="memdesc:a9c0f5b2cdabcd8b2f4c782d913f89eb5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subcribes to the GraphQL subscription indicated by <em>operationExecutor</em> .  <br /></td></tr>
 <tr class="separator:a9c0f5b2cdabcd8b2f4c782d913f89eb5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="properties" name="properties"></a>
+Properties</h2></td></tr>
+<tr class="memitem:a5a5b9cde7156a8bf039f72b83305b811" id="r_a5a5b9cde7156a8bf039f72b83305b811"><td class="memItemLeft" align="right" valign="top">Uri&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client.html#a5a5b9cde7156a8bf039f72b83305b811">Url</a><code> [get]</code></td></tr>
+<tr class="memdesc:a5a5b9cde7156a8bf039f72b83305b811"><td class="mdescLeft">&#160;</td><td class="mdescRight">The connected server's root Uri.  <br /></td></tr>
+<tr class="separator:a5a5b9cde7156a8bf039f72b83305b811"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Wrapper for using a TGS IGraphQLClient. </p>
@@ -186,32 +193,6 @@ Public Member Functions</h2></td></tr>
 </dl>
 </div>
 
-<p class="reference">References <a class="el" href="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client.html#aa7e30ec336cee5f28bcca84556a836bb">Tgstation.Server.Client.GraphQL.IGraphQLServerClient.RunOperation&lt; TResultData &gt;()</a>, <a class="el" href="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client.html#a720dad9ea22aa9c765d41b587237da1d">Tgstation.Server.Client.GraphQL.IGraphQLServerClient.RunOperationAsync&lt; TResultData &gt;()</a>, and <a class="el" href="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client.html#a9c0f5b2cdabcd8b2f4c782d913f89eb5">Tgstation.Server.Client.GraphQL.IGraphQLServerClient.Subscribe&lt; TResultData &gt;()</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client.html#aa7e30ec336cee5f28bcca84556a836bb">Tgstation.Server.Client.GraphQL.IGraphQLServerClient.RunOperation&lt; TResultData &gt;()</a>.</p>
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_aa7e30ec336cee5f28bcca84556a836bb_cgraph.png" border="0" usemap="#ainterface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_aa7e30ec336cee5f28bcca84556a836bb_cgraph" alt=""/></div>
-<map name="ainterface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_aa7e30ec336cee5f28bcca84556a836bb_cgraph" id="ainterface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_aa7e30ec336cee5f28bcca84556a836bb_cgraph">
-<area shape="rect" title="Runs a given operationExecutor . It may be invoked multiple times depending on the behavior of the IG..." alt="" coords="5,45,214,101"/>
-<area shape="poly" title=" " alt="" coords="57,45,58,35,68,26,85,21,110,19,138,21,155,29,153,33,137,27,109,24,86,26,70,31,63,37,63,45"/>
-<area shape="rect" href="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client.html#a720dad9ea22aa9c765d41b587237da1d" title="Runs a given operationExecutor . It may be invoked multiple times depending on the behavior of the IG..." alt="" coords="262,5,492,61"/>
-<area shape="poly" title=" " alt="" coords="214,55,246,50,247,55,215,60"/>
-<area shape="rect" href="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client.html#a9c0f5b2cdabcd8b2f4c782d913f89eb5" title="Subcribes to the GraphQL subscription indicated by operationExecutor ." alt="" coords="273,85,481,141"/>
-<area shape="poly" title=" " alt="" coords="215,86,258,93,257,98,214,91"/>
-</map>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_aa7e30ec336cee5f28bcca84556a836bb_icgraph.png" border="0" usemap="#ainterface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_aa7e30ec336cee5f28bcca84556a836bb_icgraph" alt=""/></div>
-<map name="ainterface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_aa7e30ec336cee5f28bcca84556a836bb_icgraph" id="ainterface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_aa7e30ec336cee5f28bcca84556a836bb_icgraph">
-<area shape="rect" title="Runs a given operationExecutor . It may be invoked multiple times depending on the behavior of the IG..." alt="" coords="5,29,214,85"/>
-<area shape="poly" title=" " alt="" coords="143,17,130,10,109,8,91,10,79,15,74,21,74,29,68,29,69,19,76,10,90,5,110,3,132,5,145,12"/>
-</map>
-</div>
-
 </div>
 </div>
 <a id="a720dad9ea22aa9c765d41b587237da1d" name="a720dad9ea22aa9c765d41b587237da1d"></a>
@@ -270,19 +251,6 @@ Here is the caller graph for this function:</div>
 </table>
 </dd>
 </dl>
-</div>
-
-<p class="reference">Referenced by <a class="el" href="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client.html#aa7e30ec336cee5f28bcca84556a836bb">Tgstation.Server.Client.GraphQL.IGraphQLServerClient.RunOperation&lt; TResultData &gt;()</a>.</p>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_a720dad9ea22aa9c765d41b587237da1d_icgraph.png" border="0" usemap="#ainterface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_a720dad9ea22aa9c765d41b587237da1d_icgraph" alt=""/></div>
-<map name="ainterface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_a720dad9ea22aa9c765d41b587237da1d_icgraph" id="ainterface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_a720dad9ea22aa9c765d41b587237da1d_icgraph">
-<area shape="rect" title="Runs a given operationExecutor . It may be invoked multiple times depending on the behavior of the IG..." alt="" coords="262,29,492,85"/>
-<area shape="rect" href="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client.html#aa7e30ec336cee5f28bcca84556a836bb" title="Runs a given operationExecutor . It may be invoked multiple times depending on the behavior of the IG..." alt="" coords="5,29,214,85"/>
-<area shape="poly" title=" " alt="" coords="246,60,214,60,214,55,246,55"/>
-<area shape="poly" title=" " alt="" coords="153,17,137,11,109,8,86,10,70,15,63,21,63,29,57,29,58,19,68,10,85,5,110,3,138,5,155,13"/>
-</map>
 </div>
 
 </div>
@@ -346,19 +314,36 @@ Here is the caller graph for this function:</div>
 </dl>
 </div>
 
-<p class="reference">Referenced by <a class="el" href="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client.html#aa7e30ec336cee5f28bcca84556a836bb">Tgstation.Server.Client.GraphQL.IGraphQLServerClient.RunOperation&lt; TResultData &gt;()</a>.</p>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_a9c0f5b2cdabcd8b2f4c782d913f89eb5_icgraph.png" border="0" usemap="#ainterface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_a9c0f5b2cdabcd8b2f4c782d913f89eb5_icgraph" alt=""/></div>
-<map name="ainterface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_a9c0f5b2cdabcd8b2f4c782d913f89eb5_icgraph" id="ainterface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client_a9c0f5b2cdabcd8b2f4c782d913f89eb5_icgraph">
-<area shape="rect" title="Subcribes to the GraphQL subscription indicated by operationExecutor ." alt="" coords="262,29,470,85"/>
-<area shape="rect" href="interface_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_i_graph_q_l_server_client.html#aa7e30ec336cee5f28bcca84556a836bb" title="Runs a given operationExecutor . It may be invoked multiple times depending on the behavior of the IG..." alt="" coords="5,29,214,85"/>
-<area shape="poly" title=" " alt="" coords="246,60,214,60,214,55,246,55"/>
-<area shape="poly" title=" " alt="" coords="151,17,135,10,109,8,87,10,72,15,65,21,65,29,60,29,60,19,69,10,86,5,110,3,136,5,153,12"/>
-</map>
 </div>
+</div>
+<h2 class="groupheader">Property Documentation</h2>
+<a id="a5a5b9cde7156a8bf039f72b83305b811" name="a5a5b9cde7156a8bf039f72b83305b811"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a5b9cde7156a8bf039f72b83305b811">&#9670;&#160;</a></span>Url</h2>
 
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Uri Tgstation.Server.Client.GraphQL.IGraphQLServerClient.Url</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">get</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The connected server's root Uri. </p>
+
+<p>Implemented in <a class="el" href="class_tgstation_1_1_server_1_1_client_1_1_graph_q_l_1_1_graph_q_l_server_client.html#a1c42f38041562afd9bfb52d40ec12b1f">Tgstation.Server.Client.GraphQL.GraphQLServerClient</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="_i_graph_q_l_server_client_8cs_source.html#l00017">17</a> of file <a class="el" href="_i_graph_q_l_server_client_8cs_source.html">IGraphQLServerClient.cs</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   17</span>{ <span class="keyword">get</span>; }</div>
+</div><!-- fragment -->
 </div>
 </div>
 <hr/>The documentation for this interface was generated from the following file:<ul>

@@ -303,6 +303,11 @@ Components:
       - Fixed config files over 2GB being impossible to open or delete.
       Author: Absolucy
       PullRequest: 2446
+    - Descriptions:
+      - '**This release contains a critical security patch for [GHSA-vg55-9mhw-jrvr](https://github.com/tgstation/tgstation-server/security/advisories/GHSA-vg55-9mhw-jrvr). You are affected if you are running v6.19.0-v6.19.2 with non-admin users and not using OIDC strict mode.**'
+      - Removed Debian package publishing due to the removal of the `dotnet-sdk-8.0` package. This will likely return with TGS v7. Existing installations may continue to use the built-in TGS update tool.
+      Author: Cyberboss
+      PullRequest: 2450
     Unreleased: true
   - Version: 6.19.2
     ComponentVersions:
