@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.3.32825.248
+# Visual Studio Version 18
+VisualStudioVersion = 18.11.12324.101 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{DA32568D-1D8D-4A4C-9943-BFD3CE796B3F}"
 	ProjectSection(SolutionItems) = preProject
@@ -212,32 +212,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "package", "package", "{2648
 	ProjectSection(SolutionItems) = preProject
 		build\package\appsettings.GitHub.yml = build\package\appsettings.GitHub.yml
 		build\package\appsettings.Initial.yml = build\package\appsettings.Initial.yml
-	EndProjectSection
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "deb", "deb", "{457A1F89-6201-4430-BCC6-2F4438A54B9E}"
-	ProjectSection(SolutionItems) = preProject
-		build\package\deb\appsettings.GitHub.yml = build\package\deb\appsettings.GitHub.yml
-		build\package\deb\build_package.sh = build\package\deb\build_package.sh
-		build\package\deb\install_artifacts.sh = build\package\deb\install_artifacts.sh
-		build\package\deb\MakeInstall = build\package\deb\MakeInstall
-		build\package\deb\tgs-configure = build\package\deb\tgs-configure
-		build\package\deb\wrap_gpg.sh = build\package\deb\wrap_gpg.sh
-	EndProjectSection
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "debian", "debian", "{08E7C650-A447-4DE2-974E-ED123B50F8D6}"
-	ProjectSection(SolutionItems) = preProject
-		build\package\deb\debian\changelog = build\package\deb\debian\changelog
-		build\package\deb\debian\control = build\package\deb\debian\control
-		build\package\deb\debian\copyright = build\package\deb\debian\copyright
-		build\package\deb\install_artifacts.sh = build\package\deb\install_artifacts.sh
-		build\package\deb\debian\postinst = build\package\deb\debian\postinst
-		build\package\deb\debian\prerm = build\package\deb\debian\prerm
-		build\package\deb\debian\rules = build\package\deb\debian\rules
-	EndProjectSection
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "upstream", "upstream", "{B4B5570C-8071-46DE-BB55-64C13480C606}"
-	ProjectSection(SolutionItems) = preProject
-		build\package\deb\debian\upstream\metadata = build\package\deb\debian\upstream\metadata
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "winget", "winget", "{506B9092-AF88-4DA2-84FD-C11646B695B0}"
@@ -615,9 +589,6 @@ Global
 		{CFFD7992-E73A-4D1F-9D7A-C817C07B7BEB} = {E82104F4-F5C4-4786-ACD4-B635166CDB21}
 		{5813CC33-B16C-485D-A74D-20204DDF6542} = {316141B0-CD21-4769-A013-D53DA9B9EC09}
 		{2648A85F-61AE-428E-95E1-66D06C7A3768} = {6FF654E6-3E2C-46D4-872D-D528F77D6973}
-		{457A1F89-6201-4430-BCC6-2F4438A54B9E} = {2648A85F-61AE-428E-95E1-66D06C7A3768}
-		{08E7C650-A447-4DE2-974E-ED123B50F8D6} = {457A1F89-6201-4430-BCC6-2F4438A54B9E}
-		{B4B5570C-8071-46DE-BB55-64C13480C606} = {08E7C650-A447-4DE2-974E-ED123B50F8D6}
 		{506B9092-AF88-4DA2-84FD-C11646B695B0} = {2648A85F-61AE-428E-95E1-66D06C7A3768}
 		{3F141E03-6ABB-46A8-AA24-1B4B6814E58F} = {506B9092-AF88-4DA2-84FD-C11646B695B0}
 		{28669D98-E15D-4A62-B1D1-7C11D4CB1DE0} = {506B9092-AF88-4DA2-84FD-C11646B695B0}

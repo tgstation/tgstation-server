@@ -32,13 +32,15 @@ namespace Tgstation.Server.Client.GraphQL
 		/// <param name="graphQLClient">The <see cref="IGraphQLClient"/> to use.</param>
 		/// <param name="serviceProvider">The <see cref="IAsyncDisposable"/> to use.</param>
 		/// <param name="logger">The <see cref="ILogger"/> to use.</param>
+		/// <param name="url">The API host's <see cref="Uri"/>.</param>
 		/// <param name="restClient">The value of <see cref="restClient"/>.</param>
 		public AuthenticatedGraphQLServerClient(
 			IGraphQLClient graphQLClient,
 			IAsyncDisposable serviceProvider,
 			ILogger<GraphQLServerClient> logger,
+			Uri url,
 			IRestServerClient restClient)
-			: base(graphQLClient, serviceProvider, logger)
+			: base(graphQLClient, serviceProvider, logger, url)
 		{
 			this.restClient = restClient ?? throw new ArgumentNullException(nameof(restClient));
 		}
@@ -49,6 +51,7 @@ namespace Tgstation.Server.Client.GraphQL
 		/// <param name="graphQLClient">The <see cref="IGraphQLClient"/> to use.</param>
 		/// <param name="serviceProvider">The <see cref="IAsyncDisposable"/> to use.</param>
 		/// <param name="logger">The <see cref="ILogger"/> to use.</param>
+		/// <param name="url">The API host's <see cref="Uri"/>.</param>
 		/// <param name="setAuthenticationHeader">The <see cref="Action{T}"/> to call to set the async local <see cref="AuthenticationHeaderValue"/> for requests.</param>
 		/// <param name="basicCredentialsHeader">The basic <see cref="AuthenticationHeaderValue"/> to use for reauthentication.</param>
 		/// <param name="loginResult">The <see cref="ILoginResult"/> <see cref="IOperationResult{TResultData}"/> containing the initial JWT to use.</param>
@@ -57,6 +60,7 @@ namespace Tgstation.Server.Client.GraphQL
 			IGraphQLClient graphQLClient,
 			IAsyncDisposable serviceProvider,
 			ILogger<GraphQLServerClient> logger,
+			Uri url,
 			Action<AuthenticationHeaderValue> setAuthenticationHeader,
 			AuthenticationHeaderValue? basicCredentialsHeader,
 			IOperationResult<ILoginResult> loginResult,
@@ -65,6 +69,7 @@ namespace Tgstation.Server.Client.GraphQL
 				  graphQLClient,
 				  serviceProvider,
 				  logger,
+				  url,
 				  setAuthenticationHeader,
 				  basicCredentialsHeader,
 				  loginResult)

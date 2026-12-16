@@ -1,14 +1,26 @@
-﻿using StrawberryShake;
-using System.Threading.Tasks;
+﻿using System;
 using System.Threading;
-using System;
-using Tgstation.Server.Client.GraphQL;
+using System.Threading.Tasks;
+
+using StrawberryShake;
+
 using Tgstation.Server.Client;
+using Tgstation.Server.Client.GraphQL;
 
 namespace Tgstation.Server.Tests.Live
 {
 	interface IMultiServerClient
 	{
+		/// <summary>
+		/// The <see cref="IRestServerClientFactory"/> for new logins.
+		/// </summary>
+		IRestServerClientFactory RestServerClientFactory { get; }
+
+		/// <summary>
+		/// The <see cref="IGraphQLServerClientFactory"/> for new logins.
+		/// </summary>
+		IGraphQLServerClientFactory GraphQLServerClientFactory { get; }
+
 		ValueTask Execute(
 			Func<IRestServerClient, ValueTask> restAction,
 			Func<IGraphQLServerClient, ValueTask> graphQLAction);

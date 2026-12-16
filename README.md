@@ -109,34 +109,6 @@ If using the console version, run `./tgs.bat` in the root of the installation di
 
 Installing natively is the recommended way to run tgstation-server on Linux.
 
-##### Ubuntu/Debian Package
-
-You first need to add the appropriate Microsoft package repository for your distribution
-
-Refer to the Microsoft website for steps for
-
-- [Ubuntu](https://learn.microsoft.com/en-us/dotnet/core/install/linux-ubuntu#register-the-microsoft-package-repository)
-- [Debian 12](https://learn.microsoft.com/en-us/dotnet/core/install/linux-debian#debian-12)
-- [Debian 11](https://learn.microsoft.com/en-us/dotnet/core/install/linux-debian#debian-11)
-- [Debian 10](https://learn.microsoft.com/en-us/dotnet/core/install/linux-debian#debian-10)
-- [Other Distros](https://learn.microsoft.com/en-us/dotnet/core/install/linux-scripted-manual#manual-install)
-
-After that, install TGS and all it's dependencies via our apt repository, interactively configure it, and start the service with this one-liner:
-
-```sh
-sudo dpkg --add-architecture i386 \
-&& sudo apt update \
-&& sudo apt install -y software-properties-common \
-&& sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv B6FD15EE7ED77676EAEAF910EEEDC8280A307527 \
-&& sudo add-apt-repository -y "deb https://tgstation.github.io/tgstation-ppa/debian unstable main" \
-&& sudo apt update \
-&& sudo apt install -y tgstation-server \
-&& sudo tgs-configure \
-&& sudo systemctl start tgstation-server
-```
-
-The service will execute as the newly created user: `tgstation-server`. You should, ideally, store your instances somewhere under `/home/tgstation-server`.
-
 ##### Nix Flake
 
 TGS supports being setup on Nix starting with version 6.12.0. Add the [flake](./build/package/nix/flake.nix) to your own system by adding the following code to your flake inputs.

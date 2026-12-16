@@ -13,7 +13,6 @@ const CONSIDERED_STEP_PREFIXES = [
 const CONSIDERED_JOBS = [
 	"Windows Live Tests",
 	"Linux Live Tests",
-	"Build .deb Package",
 	"CI Completion Gate"
 ];
 

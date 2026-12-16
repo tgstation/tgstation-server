@@ -119,6 +119,7 @@ namespace Tgstation.Server.Client.GraphQL
 				serviceProvider.GetRequiredService<IGraphQLClient>(),
 				serviceProvider,
 				serviceProvider.GetRequiredService<ILogger<GraphQLServerClient>>(),
+				host,
 				CreateAuthenticatedTransferClient(host, token));
 		}
 
@@ -130,7 +131,8 @@ namespace Tgstation.Server.Client.GraphQL
 			return new GraphQLServerClient(
 				serviceProvider.GetRequiredService<IGraphQLClient>(),
 				serviceProvider,
-				serviceProvider.GetRequiredService<ILogger<GraphQLServerClient>>());
+				serviceProvider.GetRequiredService<ILogger<GraphQLServerClient>>(),
+				host);
 		}
 
 		/// <summary>
@@ -175,6 +177,7 @@ namespace Tgstation.Server.Client.GraphQL
 					client,
 					serviceProvider,
 					serviceProvider.GetRequiredService<ILogger<GraphQLServerClient>>(),
+					host,
 					newHeader => AuthorizationMessageHandler.Header.Value = newHeader,
 					attemptLoginRefresh ? initialCredentials : null,
 					result,
