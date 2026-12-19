@@ -270,7 +270,18 @@ Components:
       PullRequest: 2447
     Unreleased: true
   - Version: 6.19.4
-    ComponentVersions: {}
+    ComponentVersions:
+      Core: 6.19.3
+      HttpApi: 10.14.1
+      GraphQLApi: 0.7.0
+      DreamMakerApi: 7.4.0
+      Configuration: 5.9.0
+      InteropApi: 5.11.0
+      HostWatchdog: 1.6.0
+      NugetCommon: 7.0.0
+      NugetApi: 18.2.1
+      NugetClient: 21.2.1
+      WebControlPanel: 6.10.0
     Changes: []
     Unreleased: true
   - Version: 6.19.3
