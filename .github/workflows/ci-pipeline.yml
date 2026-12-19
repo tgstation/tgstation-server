@@ -734,6 +734,10 @@ jobs:
           echo "TGS_TEST_DATABASE_TYPE=Sqlite" >> $GITHUB_ENV
           echo "TGS_TEST_CONNECTION_STRING=Data Source=TGS_${{ matrix.watchdog-type }}_${{ matrix.configuration }}.sqlite3;Mode=ReadWriteCreate" >> $GITHUB_ENV
 
+      - name: Install unzip
+        if: ${{ matrix.database-type == 'PostgresSql' || matrix.database-type == 'MariaDB' || matrix.database-type == 'MySql' }}
+        run: choco install unzip -y --no-progress
+
       - name: Setup Postgres
         uses: ankane/setup-postgres@v1
         if: ${{ matrix.database-type == 'PostgresSql' }}
