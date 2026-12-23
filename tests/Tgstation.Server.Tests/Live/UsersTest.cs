@@ -43,7 +43,8 @@ namespace Tgstation.Server.Tests.Live
 			await ValueTaskExtensions.WhenAll(
 				TestCreateSysUser(cancellationToken),
 				TestSpamCreation(cancellationToken),
-				TestGhsaAdvisory_vg55_9mhw_jrvr(cancellationToken));
+				TestGhsa_vg55_9mhw_jrvr(cancellationToken),
+				TestGhsa_w488_7vf5_2x2x(cancellationToken));
 
 			await TestPagination(cancellationToken);
 
@@ -53,7 +54,7 @@ namespace Tgstation.Server.Tests.Live
 			Assert.IsFalse(observer.Completed);
 			Assert.AreEqual(0U, observer.ErrorCount);
 
-			var expected = new PlatformIdentifier().IsWindows ? 110U : 109U;
+			var expected = new PlatformIdentifier().IsWindows ? 111U : 110U;
 			// wait up to 10s
 			var lastSeen = observer.ResultCount;
 			for (var i = 0; i < 10 && observer.ResultCount < expected; ++i)
@@ -518,7 +519,7 @@ namespace Tgstation.Server.Tests.Live
 				});
 		}
 
-		ValueTask TestGhsaAdvisory_vg55_9mhw_jrvr(CancellationToken cancellationToken)
+		ValueTask TestGhsa_vg55_9mhw_jrvr(CancellationToken cancellationToken)
 		{
 			var testAttackerName = "OHMYGODIMSOSICK";
 			var testVictimName = "help";
@@ -628,6 +629,116 @@ namespace Tgstation.Server.Tests.Live
 				});
 		}
 
+		ValueTask TestGhsa_w488_7vf5_2x2x(CancellationToken cancellationToken)
+		{
+			var testAttackerName = "OHMYGOasdfDIMSOSICK";
+			var testAttackerPW = Guid.NewGuid().ToString();
+			var testVictimPW = Guid.NewGuid().ToString();
+
+			return serverClient.Execute(
+				async restClient =>
+				{
+					var testAttackerTask = restClient.Users.Create(
+						new UserCreateRequest
+						{
+							Enabled = true,
+							Name = testAttackerName,
+							PermissionSet = new PermissionSet
+							{
+								AdministrationRights = AdministrationRights.EditOwnPassword,
+								InstanceManagerRights = InstanceManagerRights.None,
+							},
+							Password = testAttackerPW,
+						}, cancellationToken);
+
+					var testAttacker = await testAttackerTask;
+
+					await using var attackerClient = await serverClient.RestServerClientFactory.CreateFromLogin(restClient.Url, testAttacker.Name, testAttackerPW, cancellationToken: cancellationToken);
+
+					await ApiAssert.ThrowsExactly<InsufficientPermissionsException>(async () => await attackerClient.Users.Update(
+						new UserUpdateRequest
+						{
+							Id = testAttacker.Id,
+							Password = "YouShouldn'tBeAbleToDoThis",
+							PermissionSet = new PermissionSet
+							{
+								AdministrationRights = AdministrationRights.WriteUsers,
+								InstanceManagerRights = InstanceManagerRights.None,
+							},
+						},
+						cancellationToken));
+				},
+				async gqlClient =>
+				{
+					var gqlAttackerName = testAttackerName + "GQL";
+					var attackerResultTask = gqlClient.RunMutationEnsureNoErrors(
+						gql => gql.CreateEnabledUserWithPasswordAndPermissionSet.ExecuteAsync(gqlAttackerName, testAttackerPW, new PermissionSetInput
+						{
+							AdministrationRights = new AdministrationRightsFlagsInput
+							{
+								CanEditOwnPassword = true,
+								CanChangeVersion = false,
+								CanDownloadLogs = false,
+								CanEditOwnServiceConnections = false,
+								CanRestartHost = false,
+								CanUploadVersion = false,
+								CanReadUsers = false,
+								CanWriteUsers = false,
+							},
+						}, cancellationToken),
+						data => data.CreateUserByPasswordAndPermissionSet,
+						cancellationToken);
+
+					var attackerResult = await attackerResultTask;
+
+					await using var attackerClient = await serverClient.GraphQLServerClientFactory.CreateFromLogin(
+						gqlClient.Url,
+						gqlAttackerName,
+						testAttackerPW,
+						cancellationToken: cancellationToken);
+
+					var result = await attackerClient.RunOperationAsync(
+						async gql => await gql.UpdateUserPasswordAndPermissionSet.ExecuteAsync(
+							attackerResult.UpdatedUser.Id,
+							"NONONOJFDIDJUFIDHSAIFJHSDIFJDI",
+							new PermissionSetInput
+							{
+								AdministrationRights = new AdministrationRightsFlagsInput
+								{
+									CanChangeVersion = true,
+									CanDownloadLogs = true,
+									CanEditOwnServiceConnections = true,
+									CanEditOwnPassword = true,
+									CanReadUsers = true,
+									CanRestartHost = true,
+									CanUploadVersion = true,
+									CanWriteUsers = true,
+								},
+								InstanceManagerRights = new InstanceManagerRightsFlagsInput
+								{
+									CanCreate = true,
+									CanDelete = true,
+									CanGrantPermissions = true,
+									CanList = true,
+									CanRead = true,
+									CanRelocate = true,
+									CanRename = true,
+									CanSetAutoUpdate = true,
+									CanSetChatBotLimit = true,
+									CanSetConfiguration = true,
+									CanSetOnline = true,
+									CanSetAutoStart = true,
+									CanSetAutoStop = true,
+								}
+							},
+							cancellationToken),
+						cancellationToken);
+
+					Assert.AreEqual(1, result.Errors.Count);
+					Assert.AreEqual("AUTH_NOT_AUTHORIZED", result.Errors.Single().Code);
+				});
+		}
+
 		ValueTask TestCreateSysUser(CancellationToken cancellationToken)
 		{
 			var sysId = Environment.UserName;
@@ -717,7 +828,7 @@ namespace Tgstation.Server.Tests.Live
 
 		ValueTask TestPagination(CancellationToken cancellationToken)
 		{
-			var expectedCount = new PlatformIdentifier().IsWindows ? 108 : 107; // system user
+			var expectedCount = new PlatformIdentifier().IsWindows ? 109 : 108; // system user
 			return serverClient.Execute(
 				async restClient =>
 				{
