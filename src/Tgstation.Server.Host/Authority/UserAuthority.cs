@@ -451,7 +451,11 @@ namespace Tgstation.Server.Host.Authority
 								selfEditConditional = newFlag;
 						}
 
-						if (selfEditConditional != null)
+						if (selfEditConditional != null
+							&& model.Enabled != null
+							&& model.Name != null
+							&& model.PermissionSet != null
+							&& model.Group != null)
 							conditional = Or(selfEditConditional, conditional);
 					}
 
