@@ -269,6 +269,10 @@ Components:
       Author: Absolucy
       PullRequest: 2447
     Unreleased: true
+  - Version: 6.19.5
+    ComponentVersions: {}
+    Changes: []
+    Unreleased: true
   - Version: 6.19.4
     ComponentVersions:
       HttpApi: 10.14.1
@@ -286,7 +290,6 @@ Components:
       - '**This release contains a critical security patch for [GHSA-w488-7vf5-2x2x](https://github.com/tgstation/tgstation-server/security/advisories/GHSA-w488-7vf5-2x2x). You are affected if you are running v6.19.0-v6.19.3 with non-admin users with the `EditOwnPassword` or `EditOwnServiceConnections` permissions. Removing these permissions from non-admin users will mitigate the issue on those release.**'
       Author: Cyberboss
       PullRequest: 2453
-    Unreleased: true
   - Version: 6.19.3
     ComponentVersions:
       HttpApi: 10.14.1
